@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, InventoryItem, InventoryCreate, InventoryUpdate } from "@/lib/api";
@@ -67,13 +69,13 @@ export default function Inventory() {
 
   const isGudang = user?.role === "gudang";
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate.push("/login");
-      return;
-    }
-    fetchInventory();
-  }, [isAuthenticated, navigate]);
+  // useEffect(() => {
+  //   if (!isAuthenticated) {
+  //     navigate.push("/login");
+  //     return;
+  //   }
+  //   fetchInventory();
+  // }, [isAuthenticated, navigate]);
 
   const fetchInventory = async () => {
     setIsLoading(true);
