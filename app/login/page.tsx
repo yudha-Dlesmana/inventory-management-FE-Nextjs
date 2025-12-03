@@ -8,17 +8,40 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Package, Loader2 } from "lucide-react";
+import { api } from "@/lib/api"
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 
 export default function Login(){
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const { login } = useAuth()
+  const navigate = useRouter()
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    toast("login user", {description: `email:${email}, password: ${password}`});
-    return;
+
+    if (!email || !password) {
+      toast.warning("Error", { description: "Mohon isi semua field"});
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await api.login({ email, password });
+      if (response.data) {
+        login(response.data.user, response.data.access_token);
+        toast.success("success", { description: "Login berhasil!" });
+        navigate.push("/inventory")
+      } else {
+        toast.warning("Error",{  description: response.message || "Login gagal"});
+      }
+    } catch {
+      toast.warning("Error", {description: "Terjadi kesalahan saat login"});
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

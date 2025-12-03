@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://your-api-url.com"; // Replace with actual API URL
+const API_BASE_URL = "http://127.0.0.1:8000";
 
 export interface LoginRequest {
   email: string;
