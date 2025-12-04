@@ -23,7 +23,7 @@ Aplikasi ini adalah sistem manajemen inventaris berbasis web yang dibangun denga
    npm start
    ```
 
-...existing code... 4. **Jalankan Aplikasi Backend**
+4. **Jalankan Aplikasi Backend**
 
 - Clone repo backend:
   ```bash
@@ -32,8 +32,6 @@ Aplikasi ini adalah sistem manajemen inventaris berbasis web yang dibangun denga
   ```
 - Ikuti petunjuk di README repository backend (setup .env, database, dan dependencies).
 - Jalankan server sesuai instruksi repository dan pastikan port sesuai konfigurasi frontend.
-
-...existing code...
 
 5. **Buka aplikasi di browser**
    - [http://localhost:3000](http://localhost:3000)
