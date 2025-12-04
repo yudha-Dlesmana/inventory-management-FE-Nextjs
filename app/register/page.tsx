@@ -4,10 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@radix-ui/react-label";
+import { Label } from "@/components/ui/label";
+import {api} from "@/lib/api"
 import { Loader2, Package } from "lucide-react";
 import Link from "next/link";
-// import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -18,14 +19,46 @@ export default function Register(){
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  // const navigate = useRouter();
+  const navigate = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    toast("register", { description: `name: ${name}, email: ${email} password: ${password}, SuperAdmin:${isSuperAdmin}` });
-    return;
-   
+    if (!name || !email || !password || !confirmPassword) {
+      toast.warning("Invalid Input",{ description: "Mohon isi semua field"});
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast.warning("Invalid Input",{ description: "Password tidak sama"});
+      return;
+    }
+
+    if (password.length < 6) {
+      toast.warning("Invalid Input", { description: "Password minimal 6 karakter"});
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await api.register({
+        name,
+        email,
+        password,
+        role: isSuperAdmin ? "super_admin" : "gudang",
+      });
+
+      if (response.code === 201 || response.data) {
+        toast.success("Success", { description: "Registrasi berhasil! Silakan login." });
+        navigate.push("/login");
+      } else {
+        toast.error("Error", { description: response.message || "Registrasi gagal" });
+      }
+    } catch {
+      toast.error("Error", { description: "Terjadi kesalahan saat registrasi"});
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
