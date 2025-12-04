@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inventory Management App
 
-## Getting Started
+Aplikasi ini adalah sistem manajemen inventaris berbasis web yang dibangun dengan Next.js dan React. Anda dapat menambah, mengedit, menghapus, serta mencari barang berdasarkan kategori dan memantau stok minimum. Terdapat fitur khusus untuk user gudang dan admin.
 
-First, run the development server:
+## Cara Menjalankan Aplikasi
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. **Install dependencies**
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```bash
+   npm install
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+2. **Jalankan server pengembangan**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm run dev
+   ```
 
-## Learn More
+3. **Build & start**
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npm run build
+   npm start
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+...existing code... 4. **Jalankan Aplikasi Backend**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Clone repo backend:
+  ```bash
+  git clone https://github.com/yudha-Dlesmana/inventory-management-BE-fastAPI.git
+  cd backend-repo
+  ```
+- Ikuti petunjuk di README repository backend (setup .env, database, dan dependencies).
+- Jalankan server sesuai instruksi repository dan pastikan port sesuai konfigurasi frontend.
 
-## Deploy on Vercel
+...existing code...
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. **Buka aplikasi di browser**
+   - [http://localhost:3000](http://localhost:3000)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## ✨ Fitur Utama
+
+- CRUD data inventaris (tambah, edit, hapus barang)
+- Pencarian barang berdasarkan kategori
+- Filter barang dengan stok di bawah minimum
+- Dialog konfirmasi hapus dan form edit/tambah
+- Tampilan responsif dan modern
+
+## 📁 Struktur Utama
+
+- `app/inventory/page.tsx` — Halaman utama inventaris
+- `app/login/page.tsx` — Halaman Login
+- `app/register/page.tsx` — Halaman Register
+- `components/` — Kumpulan komponen yang digunakan
+
+## ⚙️ Kebutuhan
+
+- Node.js v20.9+
+- Paket manager (npm)
+
+---
