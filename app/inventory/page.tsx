@@ -56,6 +56,7 @@ export default function Inventory() {
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [showLowStockOnly, setShowLowStockOnly] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
@@ -72,10 +73,10 @@ export default function Inventory() {
   const isGudang = user?.role === "gudang";
 
   useEffect(() => {
-    // if (!isAuthenticated) {
-    //   navigate.push("/login");
-    //   return;
-    // }
+    if (!isAuthenticated) {
+      navigate.push("/login");
+      return;
+    }
     fetchInventory();
   }, [isAuthenticated, navigate]);
 
@@ -164,10 +165,14 @@ export default function Inventory() {
     }
   };
 
-  const filteredInventory = inventory.filter(
-    (item) =>
-      item.category.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredInventory = inventory.filter((item) => {
+    const matchCategory = item.category.toLowerCase().includes(searchTerm.toLowerCase())
+    const isLowStock = item.min_stock && item.stock < item.min_stock
+    if(showLowStockOnly){
+      return matchCategory && isLowStock
+    }
+    return matchCategory
+  });
 
   const totalItems = inventory.length;
   const totalStock = inventory.reduce((sum, item) => sum + item.stock, 0);
@@ -275,14 +280,22 @@ export default function Inventory() {
           {/* Search */}
           <Card className="mb-6">
             <CardContent className="pt-6">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Cari kategori..."
-                  className="pl-10"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
+              <div className="flex items-center gap-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Cari kategori..."
+                    className="pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+                <Button
+                  variant={showLowStockOnly ? "default" : "outline"}
+                  onClick={() => setShowLowStockOnly((prev) => !prev)}
+                >
+                  {showLowStockOnly ? "Tampilkan Semua Barang" : "Tampilkan Barang Stok Rendah"}
+                </Button>
               </div>
             </CardContent>
           </Card>
