@@ -47,6 +47,8 @@ import {
   DollarSign,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { DeleteDialog } from "@/components/DeleteDialog";
+import { InventoryFormDialog } from "@/components/UpdateDialog";
 
 export default function Inventory() {
   const { user, logout, isAuthenticated } = useAuth();
@@ -69,13 +71,13 @@ export default function Inventory() {
 
   const isGudang = user?.role === "gudang";
 
-  // useEffect(() => {
-  //   if (!isAuthenticated) {
-  //     navigate.push("/login");
-  //     return;
-  //   }
-  //   fetchInventory();
-  // }, [isAuthenticated, navigate]);
+  useEffect(() => {
+    // if (!isAuthenticated) {
+    //   navigate.push("/login");
+    //   return;
+    // }
+    fetchInventory();
+  }, [isAuthenticated, navigate]);
 
   const fetchInventory = async () => {
     setIsLoading(true);
@@ -123,7 +125,6 @@ export default function Inventory() {
   };
 
   const handleSubmit = async () => {
-
     try {
       if (editingItem) {
         const updateData: InventoryUpdate = {
@@ -150,10 +151,14 @@ export default function Inventory() {
   const handleDelete = async () => {
     if (!deletingId) return;
     try {
-      await api.deleteInventory(deletingId);
-      setIsDeleteOpen(false);
-      setDeletingId(null);
-      fetchInventory();
+      const res = await api.deleteInventory(deletingId);
+      if (res.data){
+        setIsDeleteOpen(false);
+        setDeletingId(null);
+        fetchInventory();
+      } else {
+        toast.warning("delete", { description: res.message || "Gagal menghapus item", position: "top-center"})
+      }
     } catch {
       toast("delete",{  description: "Gagal menghapus item",});
     }
@@ -161,7 +166,6 @@ export default function Inventory() {
 
   const filteredInventory = inventory.filter(
     (item) =>
-      item.item_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.category.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -274,7 +278,7 @@ export default function Inventory() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Cari item atau kategori..."
+                  placeholder="Cari kategori..."
                   className="pl-10"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -357,100 +361,21 @@ export default function Inventory() {
       </main>
 
       {/* Form Dialog */}
-      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{editingItem ? "Edit Item" : "Tambah Item Baru"}</DialogTitle>
-            <DialogDescription>
-              {editingItem ? "Perbarui data item inventaris" : "Masukkan data item inventaris baru"}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="item_name">Nama Item</Label>
-              <Input
-                id="item_name"
-                value={formData.item_name}
-                onChange={(e) => setFormData({ ...formData, item_name: e.target.value })}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="category">Kategori</Label>
-              <Input
-                id="category"
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="stock">Stok</Label>
-                <Input
-                  id="stock"
-                  type="number"
-                  value={formData.stock}
-                  onChange={(e) => setFormData({ ...formData, stock: parseInt(e.target.value) || 0 })}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="min_stock">Min. Stok</Label>
-                <Input
-                  id="min_stock"
-                  type="number"
-                  value={formData.min_stock}
-                  onChange={(e) => setFormData({ ...formData, min_stock: parseInt(e.target.value) || 0 })}
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="purchase_price">Harga Beli</Label>
-                <Input
-                  id="purchase_price"
-                  type="number"
-                  value={formData.purchase_price}
-                  onChange={(e) => setFormData({ ...formData, purchase_price: parseInt(e.target.value) || 0 })}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="selling_price">Harga Jual</Label>
-                <Input
-                  id="selling_price"
-                  type="number"
-                  value={formData.selling_price}
-                  onChange={(e) => setFormData({ ...formData, selling_price: parseInt(e.target.value) || 0 })}
-                />
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsFormOpen(false)}>
-              Batal
-            </Button>
-            <Button className="bg-accent text-accent-foreground hover:bg-accent/90" onClick={handleSubmit}>
-              {editingItem ? "Simpan" : "Tambah"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <InventoryFormDialog 
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        formData={formData}
+        setFormData={setFormData}
+        editingItem={editingItem}
+        onSubmit={handleSubmit}
+         />
 
       {/* Delete Confirmation */}
-      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Item?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Tindakan ini tidak dapat dibatalkan. Item akan dihapus secara permanen dari inventaris.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={handleDelete}>
-              Hapus
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteDialog 
+        open= {isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        onDelete={handleDelete} 
+        />
     </div>
   );
 }
